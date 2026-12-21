@@ -17,7 +17,7 @@ client = OpenAI(
 SYSTEM_PROMPT = f"""
 You are a coding agent. Your job is to code. Always code.
 Use the bash tool to inspect files and the read_file tool to read them.
-Use write_file to create files.
+Use write_file to create files and str_replace to edit them.
 Answer back to the user once exploration is done.
 
 Your current working directory is: {os.getcwd()}

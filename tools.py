@@ -45,6 +45,33 @@ def write_file(path: str, content: str) -> str:
     return f"Wrote {path}"
 
 
+def str_replace(path: str, old_str: str, new_str: str, allow_multi_edit: bool = False) -> str:
+    """Swap exact text in a file. old_str must match exactly once."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        return f"Error: {e}"
+
+    count = content.count(old_str)
+    if count == 0:
+        return f"Error: old_str was not found in {path}"
+    if count > 1 and not allow_multi_edit:
+        return (
+            f"Error: old_str matches {count} times in {path}. "
+            "Add surrounding lines to make it unique, "
+            "or set allow_multi_edit to replace them all."
+        )
+
+    ok = input(f"\n¿Editar `{path}` ({count} cambio(s))? [y/N] ").strip().lower()
+    if ok != "y":
+        return "The user refused to edit this file."
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content.replace(old_str, new_str))
+    return f"Replaced {count} match(es) in {path}"
+
+
 TOOL_SCHEMAS = [
     {
         "type": "function",
@@ -98,6 +125,29 @@ TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
+            "name": "str_replace",
+            "description": (
+                "Replace exact text in a file. old_str must appear exactly once, "
+                "so include surrounding lines if needed."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "File to edit"},
+                    "old_str": {"type": "string", "description": "Exact text to find"},
+                    "new_str": {"type": "string", "description": "Text to put in its place"},
+                    "allow_multi_edit": {
+                        "type": "boolean",
+                        "description": "Replace every match instead of failing",
+                    },
+                },
+                "required": ["path", "old_str", "new_str"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "read_skill",
             "description": "Open a skill by name and return its full instructions.",
             "parameters": {
@@ -118,5 +168,6 @@ TOOLS = {
     "bash": bash,
     "read_file": read_file,
     "write_file": write_file,
+    "str_replace": str_replace,
     "read_skill": read_skill,
 }
