@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 from skills import read_skill
@@ -25,6 +26,23 @@ def read_file(path: str) -> str:
             return f.read()
     except (OSError, UnicodeDecodeError) as e:
         return f"Error: {e}"
+
+
+def write_file(path: str, content: str) -> str:
+    """Create a file, or overwrite it if it already exists."""
+    action = "Sobrescribir" if os.path.exists(path) else "Crear"
+    ok = input(f"\n¿{action} `{path}` ({len(content)} caracteres)? [y/N] ").strip().lower()
+    if ok != "y":
+        return "The user refused to write this file."
+    try:
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+    except OSError as e:
+        return f"Error: {e}"
+    return f"Wrote {path}"
 
 
 TOOL_SCHEMAS = [
@@ -65,6 +83,21 @@ TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
+            "name": "write_file",
+            "description": "Create a file, or overwrite it if it already exists.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "File to write"},
+                    "content": {"type": "string", "description": "The full contents"},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "read_skill",
             "description": "Open a skill by name and return its full instructions.",
             "parameters": {
@@ -81,4 +114,9 @@ TOOL_SCHEMAS = [
     },
 ]
 
-TOOLS = {"bash": bash, "read_file": read_file, "read_skill": read_skill}
+TOOLS = {
+    "bash": bash,
+    "read_file": read_file,
+    "write_file": write_file,
+    "read_skill": read_skill,
+}
