@@ -30,10 +30,12 @@ class UI:
 
     # ----------------------------------------------------------- entrada
 
-    def banner(self):
+    def banner(self, skills=()):
         self.console.print()
         self.console.print(Rule(Text(" coding agent ", style=f"bold {ACCENT}"), style=MUTED))
         self.console.print(Padding(Text("escribe 'salir' o pulsa ctrl-d para terminar", style=MUTED), (0, 0, 0, 2)))
+        if skills:
+            self.console.print(Padding(Text("skills: " + ", ".join(skills), style=MUTED), (0, 0, 0, 2)))
 
     def ask(self) -> str:
         self.console.print()

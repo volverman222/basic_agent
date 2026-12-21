@@ -4,6 +4,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from skills import skills_prompt
 from tools import TOOLS, TOOL_SCHEMAS
 
 load_dotenv()
@@ -19,6 +20,11 @@ Use the bash tool to inspect files and the read_file tool to read them.
 Answer back to the user once exploration is done.
 
 Your current working directory is: {os.getcwd()}
+
+You have skills available. Each one is a set of instructions for a task.
+If a skill matches what the user wants, call read_skill first and follow it.
+
+{skills_prompt()}
 """
 
 

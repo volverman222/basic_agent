@@ -1,10 +1,11 @@
 import json
 
 from llm import SYSTEM_PROMPT, call_llm
+from skills import SKILLS
 from tools import TOOLS
 from ui import ui
 
-ui.banner()
+ui.banner(SKILLS)
 
 messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
